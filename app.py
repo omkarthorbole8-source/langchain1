@@ -1,24 +1,25 @@
-import os
 import streamlit as st
-from langchain.llms import OpenAI
-from dotenv import load_dotenv
+from langchain.chat_models import ChatOpenAI
+from langchain.chains import ConversationChain
+from langchain.memory import ConversationBufferMemory
 
-load_dotenv()
+st.set_page_config(page_title="LangChain Chatbot")
 
-def get_openai_response(query):
-    llm = OpenAI(model_name="text-davinci-003",temperature=0.5, openai_api_key = os.getenv("OPENAI_API_KEY"))
-    response = llm(query)
-    return response
+st.title("🤖 LangChain Chatbot")
 
-st.set_page_config(page_title="LangChain ChatBot", page_icon=":earth_americas:", layout="wide")
+llm = ChatOpenAI(model_name="gpt-4o-mini", temperature=0.6)
 
-st.header("LangChain ChatBot")
+memory = ConversationBufferMemory()
 
-input = st.text_input("Enter your query here",key="input")
+chatbot = ConversationChain(
+    llm=llm,
+    memory=memory
+)
 
-response = get_openai_response(input)
+user_input = st.text_input("Ask something:")
 
-submit = st.button("Submit")
-
-if submit:
-    st.write(response)
+if st.button("Send"):
+    if user_input:
+        output = chatbot.run(user_input)
+        st.write("### Response:")
+        st.write(output)
